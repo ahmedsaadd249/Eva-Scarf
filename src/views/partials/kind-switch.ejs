@@ -1,0 +1,15 @@
+<%#
+  The small bar that switches between tarhas and thobes (الطرح · التياب). Used on the home page (no active
+  kind: both are plain links) and on the shop page (the open list is highlighted; a search keeps its words).
+  Locals: active ('tarha' | 'thobe' | null), search (optional), cls (optional extra classes).
+%>
+<%
+  const kindActive = locals.active || null;
+  const kindSearch = locals.search || '';
+  const kindUrl = function (k) { return '/shop?kind=' + k + (kindSearch ? '&q=' + encodeURIComponent(kindSearch) : ''); };
+%>
+<nav class="inline-flex shrink-0 rounded-full border border-line bg-white p-1 <%= locals.cls || '' %>" aria-label="<%= t('shop.kind_nav') %>">
+  <% ['tarha', 'thobe'].forEach(function (k) { const on = kindActive === k; %>
+    <a href="<%= kindUrl(k) %>" data-kind-link="<%= k %>" class="press inline-flex h-9 items-center rounded-full px-4 text-[15px] transition-colors <%= on ? 'bg-eva-deep text-white' : 'text-ink-soft hover:text-eva-deep active:bg-eva-blush' %>" <%- on ? 'aria-current="page"' : '' %>><%= t('kind.many.' + k) %></a>
+  <% }) %>
+</nav>

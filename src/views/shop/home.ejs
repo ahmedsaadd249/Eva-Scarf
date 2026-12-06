@@ -1,3 +1,8 @@
+<%# Straight to tarhas or thobes from the first screen (the same bar as on the shop page). %>
+<div class="flex justify-center px-4 pt-5 md:pt-7">
+  <%- include('../partials/kind-switch', { active: null }) %>
+</div>
+
 <% if (locals.hero) { %>
 <%- include('../partials/hero', { hero: locals.hero }) %>
 <% } else if (locals.heroProducts && heroProducts.length) { %>

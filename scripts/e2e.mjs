@@ -159,6 +159,12 @@ try {
   assert.equal(await page.$('#featured-title'), null, 'no "most wanted" section');
   ok(`the collage plays and shows the 3 newest tarhas (${newest.join(', ')}), the newest in the middle`);
   await shot(page, 'home', false);
+  const homeBar = await page.$$eval('main [data-kind-link]', (as) => as.map((a) => [a.textContent.trim(), a.getAttribute('href'), a.hasAttribute('aria-current')]));
+  assert.deepEqual(homeBar, [['الطرح', '/shop?kind=tarha', false], ['التياب', '/shop?kind=thobe', false]]);
+  await Promise.all([page.waitForNavigation({ waitUntil: 'networkidle0' }), page.click('main [data-kind-link="thobe"]')]);
+  assert.ok(page.url().endsWith('/shop?kind=thobe') && (await page.$eval('main [data-kind-link="thobe"]', (a) => a.hasAttribute('aria-current'))));
+  ok('home page: the الطرح · التياب bar opens the chosen list (التياب highlighted there)');
+  await page.goto(`${BASE}/`, { waitUntil: 'networkidle0' }); // the next section starts on the home page
 
   section('Home: the collage turns by itself; a tapped photo goes into the cart and the big cart opens');
   await page.waitForSelector('[data-hero-collage].hc-done', { timeout: 8000 });

@@ -1,6 +1,4 @@
 <%
-  // The bar switches between tarhas and thobes; a search keeps its words when switching.
-  const kindUrl = function (k) { return '/shop?kind=' + k + (search ? '&q=' + encodeURIComponent(search) : ''); };
   const countKey = 'shop.count.' + (kind || 'all');
 %>
 <div class="mx-auto max-w-6xl px-4 md:px-6">
@@ -11,11 +9,7 @@
 
   <div class="sticky top-[68px] z-30 -mx-4 border-y border-line bg-paper/92 px-4 py-2.5 backdrop-blur-md md:top-[76px] md:-mx-6 md:px-6">
     <div class="flex items-center justify-between gap-3">
-      <nav class="inline-flex shrink-0 rounded-full border border-line bg-white p-1" aria-label="<%= t('shop.kind_nav') %>">
-        <% ['tarha', 'thobe'].forEach(function (k) { const on = kind === k; %>
-          <a href="<%= kindUrl(k) %>" class="press inline-flex h-9 items-center rounded-full px-4 text-[15px] transition-colors <%= on ? 'bg-eva-deep text-white' : 'text-ink-soft hover:text-eva-deep active:bg-eva-blush' %>" <%- on ? 'aria-current="page"' : '' %>><%= t('kind.many.' + k) %></a>
-        <% }) %>
-      </nav>
+      <%- include('../partials/kind-switch', { active: kind, search: search }) %>
       <form action="/shop" method="get" class="relative shrink-0" data-autosubmit>
         <% if (search) { %><input type="hidden" name="q" value="<%= search %>"><% } %>
         <% if (kind) { %><input type="hidden" name="kind" value="<%= kind %>"><% } %>
