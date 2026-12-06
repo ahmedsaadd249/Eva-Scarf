@@ -1,4 +1,4 @@
-// The owner's work on the catalog (dashboard → Products): adding and editing tarhas and their photos,
+// The owner's work on the catalog (dashboard → Products): adding and editing products and their photos,
 // quick edits from the table, discounts for many at once, archiving and deleting.
 import { IMAGE_EXTENSIONS } from '../config/constants.js';
 import { tx } from '../lib/db.js';
@@ -10,8 +10,9 @@ import { uniqueSlug } from './products.js';
 
 export const { OWNER_VIEW_KEYS } = productRepo;
 
-export async function listProductsForOwner(view) {
-  return (await productRepo.listForOwner(view)).map((p) => ({ ...p, final_price: finalUnitPrice(p.price, p.discount_percent) }));
+/** `kind` ('tarha' / 'thobe') narrows the list; null shows both. */
+export async function listProductsForOwner(view, kind = null) {
+  return (await productRepo.listForOwner(view, kind)).map((p) => ({ ...p, final_price: finalUnitPrice(p.price, p.discount_percent) }));
 }
 
 /** How many order lines name this product (shown before deleting it: past orders keep their copy). */
@@ -33,7 +34,7 @@ const productRow = (v) => ({
 export async function createProduct(values, photos) {
   const paths = await storePhotos(photos);
   return tx(async (t) => {
-    const slug = await uniqueSlug(values.name_en || values.name_ar, 0, t);
+    const slug = await uniqueSlug(values.name_en || values.name_ar, 0, t, values.kind);
     const id = await productRepo.insert({ ...productRow(values), slug }, t);
     for (const [i, path] of paths.entries()) await imageRepo.add(id, path, i, t);
     return id;

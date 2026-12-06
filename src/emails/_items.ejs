@@ -3,7 +3,7 @@
   <tr>
     <td width="76" valign="top" style="padding:14px 0;width:76px;">
       <% if (item.imgSrc) { %>
-        <img src="<%= item.imgSrc %>" width="64" height="85" alt="<%= L(item, 'name') || t('product.this_tarha') %>" style="display:block;width:64px;height:85px;object-fit:cover;border-radius:10px;border:0;">
+        <img src="<%= item.imgSrc %>" width="64" height="85" alt="<%= L(item, 'name') || t('product.this_item.' + (item.kind || 'tarha')) %>" style="display:block;width:64px;height:85px;object-fit:cover;border-radius:10px;border:0;">
       <% } else { %>
         <div style="width:64px;height:85px;border-radius:10px;background:<%= item.swatch || '#E8339A' %>;"></div>
       <% } %>

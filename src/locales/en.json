@@ -1,8 +1,8 @@
 {
   "meta": {
     "brand": "Eva Scarf",
-    "title": "Eva Scarf | Sudanese tarhas in every colour",
-    "description": "Eva Scarf sells Sudanese tarhas in chiffon, cotton, satin and prints. Pay cash on delivery."
+    "title": "Eva Scarf | Sudanese tarhas and thobes in every colour",
+    "description": "Eva Scarf sells Sudanese tarhas and thobes in chiffon, cotton, satin and prints. Pay cash on delivery."
   },
   "nav": {
     "skip": "Skip to content",
@@ -12,7 +12,6 @@
     "close": "Close",
     "home": "Home",
     "shop": "Shop",
-    "shop_all": "All tarhas",
     "cart": "Cart",
     "account": "Account",
     "search": "Search",
@@ -27,12 +26,12 @@
     "next": "Next"
   },
   "home": {
-    "hero_title": "Sudanese tarhas in every colour",
-    "hero_sub": "Browse the whole collection and find the tarha that suits you.",
+    "hero_title": "Sudanese tarhas and thobes in every colour",
+    "hero_sub": "Browse the whole collection and find what suits you.",
     "hero_cta": "Shop the collection",
     "view_all": "View all",
     "reviews_title": "From our customers",
-    "slideshow_label": "Newest tarhas"
+    "slideshow_label": "Newest"
   },
   "product": {
     "add_to_cart": "Add to cart",
@@ -51,13 +50,23 @@
     "reviews": "{n} reviews",
     "image_n": "Image {n}",
     "cod_note": "Pay cash on delivery",
-    "this_tarha": "this tarha"
+    "this_item": {
+      "tarha": "this tarha",
+      "thobe": "this thobe"
+    }
   },
   "shop": {
-    "title": "All tarhas",
+    "title": {
+      "tarha": "All tarhas",
+      "thobe": "All thobes"
+    },
     "search_title": "Results for “{q}”",
-    "search_placeholder": "Search by tarha name or colour",
-    "count": "{n} tarhas",
+    "search_placeholder": "Search by name or colour",
+    "count": {
+      "tarha": "{n} tarhas",
+      "thobe": "{n} thobes",
+      "all": "{n} pieces"
+    },
     "all": "All",
     "sort_label": "Sort",
     "sort": {
@@ -67,9 +76,13 @@
       "price_desc": "Price: high to low"
     },
     "apply": "Apply",
-    "empty": "There are no tarhas in this section right now.",
-    "empty_search": "No tarhas match “{q}”. Try another word.",
-    "empty_cta": "See all tarhas"
+    "empty": {
+      "tarha": "There are no tarhas right now.",
+      "thobe": "There are no thobes right now."
+    },
+    "empty_search": "Nothing matches “{q}”. Try another word.",
+    "empty_cta": "Back to the store",
+    "kind_nav": "Tarhas or thobes"
   },
   "cart": {
     "title": "Your cart",
@@ -86,12 +99,12 @@
     "remove_named": "Remove {name} from cart",
     "cod_note": "Pay cash on delivery",
     "empty": "Your cart is empty.",
-    "empty_hint": "Add the tarhas you love and they'll show up here.",
-    "empty_cta": "Browse tarhas",
+    "empty_hint": "Add what you love and it'll show up here.",
+    "empty_cta": "Browse the store",
     "view_cart": "View cart",
     "added": "Added {name} to your cart.",
-    "error_unavailable": "This tarha is no longer available.",
-    "error_sold_out": "This tarha is sold out.",
+    "error_unavailable": "This piece is no longer available.",
+    "error_sold_out": "This piece is sold out.",
     "error_max": "You have {qty} in your cart, which is all we have in stock.",
     "notice_unavailable": "We removed {name} from your cart: it's no longer available.",
     "notice_sold_out": "We removed {name} from your cart: it sold out.",
@@ -193,7 +206,7 @@
   "status_desc": {
     "processing": "We're preparing your order and will email you as soon as it ships.",
     "shipped": "Your order is on its way. Have the cash ready for the courier.",
-    "delivered": "Your order was delivered. We hope you love your tarha!"
+    "delivered": "Your order was delivered. We hope you love it!"
   },
   "rate": {
     "title": "Rate your order",
@@ -202,7 +215,7 @@
     "stars_label": "Choose a number of stars",
     "star_n": "{n} out of 5",
     "comment": "Your comment",
-    "comment_placeholder": "What did you like about the tarha or the delivery?",
+    "comment_placeholder": "What did you like about your order or the delivery?",
     "submit": "Send rating",
     "thanks_title": "Thank you for rating!",
     "thanks": "We got your feedback. Thank you for choosing Eva Scarf.",
@@ -242,7 +255,7 @@
     "offer_percent": "A whole number from 1 to 90."
   },
   "footer": {
-    "tagline": "Sudanese tarhas in many different designs.",
+    "tagline": "Sudanese tarhas and thobes in many different designs.",
     "contact": "Contact us",
     "rights": "© {year} Eva Scarf. All rights reserved.",
     "privacy": "Privacy policy"
@@ -253,8 +266,8 @@
     "welcome": {
       "subject": "Welcome to Eva Scarf",
       "heading": "Welcome, {name}!",
-      "intro": "We're glad you joined Eva Scarf, home of Sudanese tarhas in every colour.",
-      "next": "Your account is ready and your delivery details are saved, so you can now order your favourite tarha.",
+      "intro": "We're glad you joined Eva Scarf, home of Sudanese tarhas and thobes in every colour.",
+      "next": "Your account is ready and your delivery details are saved, so you can now order your favourites.",
       "cta": "Start shopping"
     },
     "order": {
@@ -279,7 +292,7 @@
       "delivered": {
         "subject": "Your order {no} was delivered",
         "heading": "Your order arrived",
-        "body": "{name}, your order was delivered. We hope you love your tarha!"
+        "body": "{name}, your order was delivered. We hope you love it!"
       },
       "amount_due": "Amount to pay on delivery",
       "amount_includes_delivery": "Including delivery ({fee})",
@@ -472,7 +485,7 @@
     "zone_deleted": "{name} deleted.",
     "error_fee": "Invalid fee. Use a number like 100 or 75.50",
     "error_zone_exists": "That neighborhood already exists in this city.",
-    "name_hint": "Names are optional; a tarha can be left without one.",
+    "name_hint": "Names are optional; a product can be left without one.",
     "unnamed": "Unnamed (#{n})",
     "unnamed_item": "Unnamed",
     "upload_too_big": "These photos are too large together. Choose fewer at a time (up to 4 MB).",
@@ -540,7 +553,10 @@
     "otp_off_done": "Two-step sign-in is off.",
     "otp_off_confirm": "Turn off two-step sign-in? The password alone will then open the dashboard.",
     "otp_nudge": "For more safety, switch on two-step sign-in: a code to your email at every sign-in.",
-    "otp_nudge_cta": "Switch on"
+    "otp_nudge_cta": "Switch on",
+    "kind": "Type",
+    "error_kind": "Choose the type: tarha or thobe.",
+    "filter_kind": "Show by type"
   },
   "geo": {
     "title": "Pin your location on the map",
@@ -614,5 +630,15 @@
     "code_resent": "We sent a new code.",
     "code_wait": "We sent a code a moment ago. Wait a minute before asking for a new one.",
     "back": "Back"
+  },
+  "kind": {
+    "one": {
+      "tarha": "Tarha",
+      "thobe": "Thobe"
+    },
+    "many": {
+      "tarha": "Tarhas",
+      "thobe": "Thobes"
+    }
   }
 }

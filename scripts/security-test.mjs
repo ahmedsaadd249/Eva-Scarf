@@ -560,6 +560,7 @@ async function main() {
       const token = await owner.csrf('/admin/products/new');
       const form = new FormData();
       form.set('_csrf', token);
+      form.set('kind', 'tarha'); // a valid form, so only the file decides
       form.set('price', '100');
       form.set('stock', '1');
       form.set('images', new Blob(['<script>alert(1)</script>'], { type: 'text/html' }), 'evil.html');
@@ -569,12 +570,33 @@ async function main() {
       // A web page renamed to .png and labelled image/png is refused too: the first bytes are checked.
       const disguised = new FormData();
       disguised.set('_csrf', token);
+      disguised.set('kind', 'tarha');
       disguised.set('price', '100');
       disguised.set('stock', '1');
       disguised.set('images', new Blob(['<html><script>alert(1)</script></html>'], { type: 'image/png' }), 'photo.png');
       await owner.request('/admin/products', { method: 'POST', body: disguised });
       assert.equal((await db.get('SELECT COUNT(*)::int AS n FROM product_images')).n, before, 'disguised HTML stored');
       assert.ok(!fs.existsSync(baseEnv.UPLOADS_DIR) || fs.readdirSync(baseEnv.UPLOADS_DIR).every((f) => /\.(jpe?g|png|webp)$/.test(f)));
+    });
+    await check('a product type other than tarha / thobe is refused (form and database)', async () => {
+      const owner = new Visitor();
+      await owner.ownerLogin(ADMIN.email, ADMIN.password);
+      const token = await owner.csrf('/admin/products/new');
+      const before = (await db.get('SELECT COUNT(*)::int AS n FROM products')).n;
+      for (const kind of ['dress', "thobe' OR '1'='1", 'THOBE', '']) {
+        const form = new FormData();
+        form.set('_csrf', token);
+        form.set('kind', kind);
+        form.set('price', '100');
+        form.set('stock', '1');
+        const res = await owner.request('/admin/products', { method: 'POST', body: form });
+        assert.equal(res.status, 422, `kind ${JSON.stringify(kind)}`);
+      }
+      assert.equal((await db.get('SELECT COUNT(*)::int AS n FROM products')).n, before, 'a product was created');
+      await assert.rejects(db.get("INSERT INTO products (slug, kind, price) VALUES ('sec-kind', 'dress', 1) RETURNING id"), 'the database must refuse it too');
+      // The store's ?kind= only ever picks one of the two lists.
+      const res = await new Visitor().request("/shop?kind=x' OR 1=1--");
+      assert.equal(res.status, 200);
     });
     await check('very large form posts are refused (413)', async () => {
       const token = await bob.csrf('/cart');

@@ -212,6 +212,14 @@ ALTER TABLE products DROP COLUMN IF EXISTS category_id;
 DROP TABLE IF EXISTS categories;
 DROP TABLE IF EXISTS password_resets;
 
+-- What a product is: a tarha (طرحة) or a thobe (توب). The store has a small bar that switches between
+-- them, and every text that names a product follows its kind. Order items keep a copy, so an unnamed
+-- item in an old order or email is still called the right thing. Allowed values: PRODUCT_KINDS in
+-- src/config/constants.js.
+ALTER TABLE products    ADD COLUMN IF NOT EXISTS kind text NOT NULL DEFAULT 'tarha' CHECK (kind IN ('tarha', 'thobe'));
+ALTER TABLE order_items ADD COLUMN IF NOT EXISTS kind text NOT NULL DEFAULT 'tarha' CHECK (kind IN ('tarha', 'thobe'));
+CREATE INDEX IF NOT EXISTS idx_products_kind ON products(kind);
+
 -- Supabase exposes the "public" schema through its auto-generated REST API. This store never uses
 -- that API (the server connects directly), so lock every table down: with row level security on and
 -- no policies, the public/anon key can't read or change anything.

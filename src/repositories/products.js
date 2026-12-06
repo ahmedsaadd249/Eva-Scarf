@@ -35,9 +35,14 @@ const OWNER_VIEWS = {
 export const OWNER_VIEW_KEYS = Object.keys(OWNER_VIEWS);
 
 // ---------- The store ----------
-export function listVisible({ sort, search, featuredOnly, limit }) {
+/** `kind` limits the list to tarhas or thobes; leave it out for both (the home slideshow). */
+export function listVisible({ kind, sort, search, featuredOnly, limit }) {
   const where = [VISIBLE];
   const params = [];
+  if (kind) {
+    where.push('p.kind = ?');
+    params.push(kind);
+  }
   if (featuredOnly) where.push('p.is_featured = 1');
   if (search) {
     const like = containsPattern(search);
@@ -65,11 +70,13 @@ export async function takeStock(id, qty, conn = db) {
 }
 
 // ---------- The dashboard ----------
-export const listForOwner = (view) => all(`
+/** `kind` limits the list to tarhas or thobes; leave it out for both. */
+export const listForOwner = (view, kind = null) => all(`
   SELECT p.*, ${FIRST_IMAGE} AS image,
          (SELECT COUNT(*)::int FROM order_items WHERE product_id = p.id) AS times_ordered
   FROM products p
-  WHERE ${OWNER_VIEWS[view] ?? OWNER_VIEWS.all} ORDER BY p.created_at DESC, p.id DESC`);
+  WHERE ${OWNER_VIEWS[view] ?? OWNER_VIEWS.all} ${kind ? 'AND p.kind = ?' : ''}
+  ORDER BY p.created_at DESC, p.id DESC`, kind ? [kind] : []);
 
 export const listLowStock = (threshold, limit) => all(`
   SELECT p.*, ${FIRST_IMAGE} AS image
@@ -78,18 +85,18 @@ export const listLowStock = (threshold, limit) => all(`
 export const countOrderLines = async (id) => (await get('SELECT COUNT(*)::int AS n FROM order_items WHERE product_id = ?', [id])).n;
 export const hasBeenOrdered = async (id) => Boolean(await get('SELECT 1 FROM order_items WHERE product_id = ? LIMIT 1', [id]));
 
-const columns = (p) => [p.name_ar, p.name_en, p.description_ar, p.description_en, p.price, p.discount_percent, p.stock, p.is_featured, p.is_active];
+const columns = (p) => [p.kind, p.name_ar, p.name_en, p.description_ar, p.description_en, p.price, p.discount_percent, p.stock, p.is_featured, p.is_active];
 
 export async function insert(product, conn = db) {
   const row = await conn.get(`
-    INSERT INTO products (slug, name_ar, name_en, description_ar, description_en,
+    INSERT INTO products (slug, kind, name_ar, name_en, description_ar, description_en,
                           price, discount_percent, stock, is_featured, is_active)
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?) RETURNING id`, [product.slug, ...columns(product)]);
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) RETURNING id`, [product.slug, ...columns(product)]);
   return row.id;
 }
 
 export const update = (id, product, conn = db) => conn.run(`
-  UPDATE products SET name_ar = ?, name_en = ?, description_ar = ?, description_en = ?,
+  UPDATE products SET kind = ?, name_ar = ?, name_en = ?, description_ar = ?, description_en = ?,
          price = ?, discount_percent = ?, stock = ?, is_featured = ?, is_active = ?, updated_at = now()
   WHERE id = ?`, [...columns(product), id]);
 

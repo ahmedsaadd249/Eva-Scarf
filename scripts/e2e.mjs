@@ -554,6 +554,59 @@ try {
   assert.equal((await db.get('SELECT 1 FROM products WHERE id = ?', [created.id])), null);
   ok('test product deleted');
 
+  section('Tarhas and thobes: the owner adds an unnamed توب; the bar switches lists; one order with both');
+  await admin.goto(`${BASE}/admin/products/new`, { waitUntil: 'networkidle0' });
+  assert.equal(await admin.$eval('input[name=kind]:checked', (el) => el.value), 'tarha', 'a new product starts as a tarha');
+  await admin.click('input[name=kind][value=thobe] + span');
+  await fill(admin, { price: '450', stock: '4' }); // no name: the store calls it "التوب"
+  const thobePhoto = await admin.$('input[type=file][name=images]');
+  await thobePhoto.uploadFile(path.join(ROOT, 'public', 'samples', 'emerald-1.jpg'));
+  await admin.waitForFunction(() => document.querySelector('[data-image-preview] img') && !document.querySelector('form[enctype] button:not([form])').disabled);
+  await submit(admin, 'form[enctype="multipart/form-data"]');
+  const thobe = await db.get('SELECT * FROM products ORDER BY id DESC LIMIT 1');
+  assert.ok(thobe.kind === 'thobe' && thobe.name_ar === '' && thobe.is_active === 1 && /^thobe(-\d+)?$/.test(thobe.slug), JSON.stringify(thobe));
+  ok(`owner picked "توب" in the form: saved as a thobe (slug ${thobe.slug})`);
+
+  await admin.goto(`${BASE}/admin/products?kind=thobe`, { waitUntil: 'networkidle0' });
+  const thobeRows = await admin.$$eval('input[data-bulk-check]', (els) => els.map((el) => el.value));
+  assert.deepEqual(thobeRows, [String(thobe.id)], 'the التياب filter lists only thobes');
+  assert.ok((await admin.$eval('main', (m) => m.innerText)).includes('توب'), 'type badge');
+  ok('dashboard: the التياب filter shows only the thobe, with its type badge');
+
+  await page.goto(`${BASE}/shop`, { waitUntil: 'networkidle0' });
+  const tarhaList = await page.evaluate(() => ({
+    active: document.querySelector('nav [aria-current="page"]')?.textContent.trim(),
+    links: [...document.querySelectorAll('main a[href^="/product/"]')].map((a) => a.getAttribute('href')),
+  }));
+  assert.equal(tarhaList.active, 'الطرح');
+  assert.ok(!tarhaList.links.includes(`/product/${thobe.slug}`), 'the thobe is not among the tarhas');
+  await Promise.all([page.waitForNavigation({ waitUntil: 'networkidle0' }), page.click('main a[href="/shop?kind=thobe"]')]);
+  const thobeList = await page.evaluate(() => ({
+    title: document.querySelector('h1').textContent.trim(),
+    count: document.querySelector('header p').textContent.trim(),
+    links: [...new Set([...document.querySelectorAll('main a[href^="/product/"]')].map((a) => a.getAttribute('href')))],
+  }));
+  assert.deepEqual([thobeList.title, thobeList.links], ['كل التياب', [`/product/${thobe.slug}`]]);
+  assert.equal(thobeList.count.replace(/[\u2066-\u2069]/g, ''), '1 توب'); // numbers are wrapped in direction marks
+  ok('store: الطرح is the default; the bar switches to التياب ("كل التياب", "1 توب")');
+  await shot(page, 'shop-thobes', false);
+
+  await page.goto(`${BASE}/product/${thobe.slug}`, { waitUntil: 'networkidle0' });
+  assert.equal(await page.$eval('main h1', (h) => h.textContent.trim()), 'التوب');
+  ok('an unnamed thobe is called "التوب" (not "الطرحة") for screen readers');
+  await requestSubmit(page, '#add-to-cart');
+  await page.waitForFunction(() => document.querySelector('[data-cart-count]')?.textContent.trim() === '2'); // + the Blue Nile tarha
+  await page.goto(`${BASE}/checkout`, { waitUntil: 'networkidle0' });
+  const mixedSince = Date.now();
+  await submit(page, 'form[action="/checkout"]');
+  const mixedNo = /orders\/(EVA-\d+)/.exec(page.url())?.[1];
+  assert.ok(mixedNo, 'order placed');
+  const mixedItems = await db.all('SELECT oi.kind, oi.product_id FROM order_items oi JOIN orders o ON o.id = oi.order_id WHERE o.order_no = ? ORDER BY oi.id', [mixedNo]);
+  assert.deepEqual(mixedItems.map((i) => i.kind).sort(), ['tarha', 'thobe']);
+  const mixedMail = await waitForEmail('order-confirmation', email, mixedSince);
+  assert.ok(mixedMail.html.includes('alt="التوب"'), 'the unnamed thobe is "التوب" in the email');
+  ok(`order ${mixedNo} has a tarha and a thobe; each item keeps its kind; the email calls the thobe "التوب"`);
+
   section('Owner: archive, restore and delete a product that was ordered');
   // Karkadeh is in order ${orderNo}. Archive hides it but keeps it.
   await admin.goto(`${BASE}/admin/products`, { waitUntil: 'networkidle0' });

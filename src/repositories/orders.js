@@ -68,10 +68,10 @@ export async function insert(o, conn = db) {
 export const setOrderNo = (id, orderNo, conn = db) => conn.run('UPDATE orders SET order_no = ? WHERE id = ?', [orderNo, id]);
 
 export const addItem = (orderId, item, conn = db) => conn.run(`
-  INSERT INTO order_items (order_id, product_id, name_ar, name_en, image, swatch,
+  INSERT INTO order_items (order_id, product_id, kind, name_ar, name_en, image, swatch,
                            unit_price, discount_percent, final_unit_price, qty, line_total)
-  VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`, [
-  orderId, item.product_id, item.name_ar, item.name_en, item.image, item.swatch,
+  VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`, [
+  orderId, item.product_id, item.kind ?? 'tarha', item.name_ar, item.name_en, item.image, item.swatch,
   item.unit_price, item.discount_percent, item.final_unit_price, item.qty, item.line_total,
 ]);
 

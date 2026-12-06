@@ -1,6 +1,6 @@
 // The owner's product forms: the full add/edit form, the quick edit in the table, and bulk discounts.
 import {
-  MAX_DISCOUNT_PERCENT, MAX_STOCK, PRODUCT_DESCRIPTION_MAX, PRODUCT_NAME_MAX,
+  MAX_DISCOUNT_PERCENT, MAX_STOCK, PRODUCT_DESCRIPTION_MAX, PRODUCT_KINDS, PRODUCT_NAME_MAX,
 } from '../config/constants.js';
 import { toPiasters } from '../services/pricing.js';
 import { asArray, toInt } from '../utils/form.js';
@@ -10,10 +10,12 @@ const text = (value, max) => String(value ?? '').trim().slice(0, max);
 export const isValidPrice = (piasters) => piasters != null && piasters > 0;
 export const isValidDiscount = (percent) => percent >= 0 && percent <= MAX_DISCOUNT_PERCENT;
 export const isValidStock = (stock) => stock >= 0 && stock <= MAX_STOCK;
+export const isValidKind = (kind) => PRODUCT_KINDS.includes(kind);
 
-/** The add/edit form. Names are optional (some tarhas have none; the store then shows no name). */
+/** The add/edit form. Names are optional (some products have none; the store then shows no name). */
 export function validateProduct(body) {
   const values = {
+    kind: String(body.kind ?? ''),
     name_ar: text(body.name_ar, PRODUCT_NAME_MAX),
     name_en: text(body.name_en, PRODUCT_NAME_MAX),
     description_ar: text(body.description_ar, PRODUCT_DESCRIPTION_MAX),
@@ -26,6 +28,7 @@ export function validateProduct(body) {
   };
   values.price = toPiasters(values.price_input);
   const errors = {};
+  if (!isValidKind(values.kind)) errors.kind = 'admin.error_kind';
   if (!isValidPrice(values.price)) errors.price = 'admin.error_price';
   if (!isValidDiscount(values.discount_percent)) errors.discount_percent = 'admin.error_discount';
   if (!isValidStock(values.stock)) errors.stock = 'admin.error_stock';

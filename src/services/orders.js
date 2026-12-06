@@ -49,7 +49,8 @@ const orderRow = (user, zone, totals, lang) => ({
 
 const itemRow = (line) => ({
   product_id: line.product.id,
-  name_ar: productName(line.product, 'ar'), // '' for unnamed tarhas
+  kind: line.product.kind, // so an unnamed item is still called "the tarha" / "the thobe" later
+  name_ar: productName(line.product, 'ar'), // '' for unnamed products
   name_en: productName(line.product, 'en'),
   image: line.product.image ?? null,
   swatch: line.product.swatch,

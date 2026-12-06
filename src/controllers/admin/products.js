@@ -6,6 +6,7 @@ import {
   applyDiscount, archiveProduct, countTimesOrdered, createProduct, deleteProduct, deleteProductPhoto,
   listProductsForOwner, makeMainPhoto, OWNER_VIEW_KEYS, quickEditProduct, restoreProduct, updateProduct,
 } from '../../services/product-admin.js';
+import { DEFAULT_PRODUCT_KIND, PRODUCT_KINDS } from '../../config/constants.js';
 import { hasErrors, toInt } from '../../utils/form.js';
 import { validateBulkDiscount, validateProduct, validateQuickEdit } from '../../validators/product.js';
 import { adminPage } from './render.js';
@@ -13,10 +14,10 @@ import { adminPage } from './render.js';
 const PRODUCTS = '/admin/products';
 const editUrl = (id) => `${PRODUCTS}/${id}/edit`;
 
-/** Back to the product list the owner came from (keeps the All / Visible / Hidden / Archived tab). */
+/** Back to the product list the owner came from (keeps the tab and the tarhas / thobes filter). */
 function productListUrl(req) {
   const back = String(req.body.return_to || '');
-  return /^\/admin\/products(\?view=[a-z]+)?$/.test(back) ? back : PRODUCTS;
+  return /^\/admin\/products(\?(view=[a-z]+|kind=[a-z]+)(&(view|kind)=[a-z]+)?)?$/.test(back) ? back : PRODUCTS;
 }
 
 /** Loads the product named in the address onto req.product, or answers 404. */
@@ -27,8 +28,9 @@ export async function loadProduct(req, res, next) {
 
 export async function list(req, res) {
   const view = OWNER_VIEW_KEYS.includes(req.query.view) ? req.query.view : 'all';
-  const products = await listProductsForOwner(view);
-  adminPage(res, 'products', { title: res.locals.t('admin.products'), products, view, piastersToInput });
+  const kind = PRODUCT_KINDS.includes(req.query.kind) ? req.query.kind : null; // null = both
+  const products = await listProductsForOwner(view, kind);
+  adminPage(res, 'products', { title: res.locals.t('admin.products'), products, view, kind, piastersToInput });
 }
 
 async function formPage(res, locals) {
@@ -42,7 +44,7 @@ export function newForm(req, res) {
   return formPage(res, {
     title: res.locals.t('admin.product_new'),
     product: null,
-    values: { is_active: 1, discount_percent: 0, stock: 0, price_input: '' },
+    values: { kind: DEFAULT_PRODUCT_KIND, is_active: 1, discount_percent: 0, stock: 0, price_input: '' },
   });
 }
 

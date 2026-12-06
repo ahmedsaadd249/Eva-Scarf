@@ -1,19 +1,32 @@
-// npm run import-collection
+// npm run import-collection [-- --kind thobe] [--from <folder>] [--unnamed]
 // Turns photos in ./Collection into draft (hidden) products the owner can then price and publish.
 //   Collection/blue-nile.jpg            -> one product "blue nile" with that photo
 //   Collection/Blue Nile/1.jpg, 2.jpg   -> one product "Blue Nile" with both photos (folder = product)
+// Options: --kind tarha|thobe (default tarha), --from another folder instead of ./Collection,
+// --unnamed to leave the names empty (the owner names them in the dashboard; unnamed products show no name).
 // Photos go to Supabase Storage when it's configured, otherwise to the local uploads folder.
 // Files already imported are skipped (remembered in the database), so it is safe to re-run.
 // Locally, stop the server first: the built-in local database can only be open in one program at a time.
 import fs from 'node:fs';
 import path from 'node:path';
+import { parseArgs } from 'node:util';
 import { ROOT } from '../src/config/index.js';
+import { PRODUCT_KINDS } from '../src/config/constants.js';
 import { closeDb, tx } from '../src/lib/db.js';
 import { getSetting, setSetting } from '../src/services/settings.js';
 import { uniqueSlug } from '../src/services/products.js';
 import { newImageName, saveImage } from '../src/lib/storage.js';
 
-const SOURCE = path.join(ROOT, 'Collection');
+const { values: options } = parseArgs({
+  options: { kind: { type: 'string', default: 'tarha' }, from: { type: 'string' }, unnamed: { type: 'boolean', default: false } },
+});
+if (!PRODUCT_KINDS.includes(options.kind)) {
+  console.log(`--kind must be one of: ${PRODUCT_KINDS.join(', ')}`);
+  process.exit(1);
+}
+const SOURCE = options.from ? path.resolve(options.from) : path.join(ROOT, 'Collection');
+// Remembered imports are keyed by path inside ./Collection; another folder's files get its name in front.
+const manifestKey = (file) => (options.from ? `${path.basename(SOURCE)}/` : '') + path.relative(SOURCE, file).split(path.sep).join('/');
 const IMAGE = /\.(jpe?g|png|webp)$/i;
 const TYPES = { '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.png': 'image/png', '.webp': 'image/webp' };
 
@@ -40,7 +53,7 @@ for (const entry of fs.readdirSync(SOURCE, { withFileTypes: true })) {
 let created = 0;
 let skipped = 0;
 for (const group of groups) {
-  const key = path.relative(SOURCE, group.files[0]);
+  const key = manifestKey(group.files[0]);
   if (manifest[key]) {
     skipped++;
     continue;
@@ -50,9 +63,10 @@ for (const group of groups) {
     const ext = path.extname(file).toLowerCase();
     paths.push(await saveImage(fs.readFileSync(file), newImageName(ext === '.jpeg' ? '.jpg' : ext), TYPES[ext]));
   }
+  const name = options.unnamed ? '' : group.name;
   const id = await tx(async (t) => {
-    const product = await t.get(`INSERT INTO products (slug, name_ar, name_en, price, stock, is_active)
-                                 VALUES (?, ?, ?, 0, 0, 0) RETURNING id`, [await uniqueSlug(group.name, 0, t), group.name, group.name]);
+    const product = await t.get(`INSERT INTO products (slug, kind, name_ar, name_en, price, stock, is_active)
+                                 VALUES (?, ?, ?, ?, 0, 0, 0) RETURNING id`, [await uniqueSlug(name, 0, t, options.kind), options.kind, name, name]);
     for (const [i, p] of paths.entries()) {
       await t.run('INSERT INTO product_images (product_id, path, sort_order) VALUES (?, ?, ?)', [product.id, p, i]);
     }
@@ -60,7 +74,7 @@ for (const group of groups) {
   });
   manifest[key] = id;
   created++;
-  console.log(`+ "${group.name}" (${paths.length} photo${paths.length > 1 ? 's' : ''}) -> draft product #${id}`);
+  console.log(`+ ${options.kind} "${name || '(no name)'}" from ${key} (${paths.length} photo${paths.length > 1 ? 's' : ''}) -> draft product #${id}`);
 }
 
 await setSetting('imported_collection', JSON.stringify(manifest));

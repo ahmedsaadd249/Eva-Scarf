@@ -6,6 +6,10 @@ export const HOUR_MS = 60 * MINUTE_MS;
 export const DAY_MS = 24 * HOUR_MS;
 
 // ---------- Products ----------
+// What a product can be (products.kind). The first is the default: the store's list, a new product.
+export const PRODUCT_KINDS = ['tarha', 'thobe'];
+export const DEFAULT_PRODUCT_KIND = PRODUCT_KINDS[0];
+export const productKind = (value) => (PRODUCT_KINDS.includes(value) ? value : DEFAULT_PRODUCT_KIND);
 export const MAX_DISCOUNT_PERCENT = 90;
 export const MAX_STOCK = 100_000;
 export const PRODUCT_NAME_MAX = 80;

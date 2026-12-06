@@ -56,7 +56,9 @@
     </button>
   </div>
   <nav class="flex-1 overflow-y-auto px-4 py-4" aria-label="<%= t('nav.main') %>">
-    <a href="/shop" class="flex items-center justify-between rounded-xl px-3 py-3.5 text-[17px] hover:bg-eva-blush/50 active:bg-eva-blush"><%= t('nav.shop_all') %><%- include('icon', { name: 'chevron-right', cls: 'h-4 w-4 text-ink-faint', flipRtl: true }) %></a>
+    <% ['tarha', 'thobe'].forEach(function (k) { %>
+      <a href="/shop?kind=<%= k %>" class="flex items-center justify-between rounded-xl px-3 py-3.5 text-[17px] hover:bg-eva-blush/50 active:bg-eva-blush"><%= t('kind.many.' + k) %><%- include('icon', { name: 'chevron-right', cls: 'h-4 w-4 text-ink-faint', flipRtl: true }) %></a>
+    <% }) %>
     <div class="my-4 h-px bg-line"></div>
     <% if (user) { %>
       <% if (user.role === 'admin') { %>
