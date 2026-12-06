@@ -6,6 +6,7 @@ import * as products from '../controllers/admin/products.js';
 import * as settings from '../controllers/admin/settings.js';
 import * as offers from '../controllers/admin/offers.js';
 import * as delivery from '../controllers/admin/delivery.js';
+import * as slider from '../controllers/admin/slider.js';
 import { requireAdmin } from '../middlewares/auth.js';
 import { verifyCsrf } from '../middlewares/csrf.js';
 import { ownerPasswordLimiter } from '../middlewares/rate-limit.js';
@@ -51,6 +52,9 @@ router.get('/offers/:id/edit', offers.loadOffer, offers.editForm);
 router.post('/offers/:id', offers.loadOffer, offers.update);
 router.post('/offers/:id/toggle', offers.loadOffer, offers.toggle);
 router.post('/offers/:id/delete', offers.loadOffer, offers.remove);
+
+router.get('/slider', slider.show);
+router.post('/slider', slider.save);
 
 router.get('/delivery', delivery.show);
 router.post('/delivery', delivery.saveFeesForm);

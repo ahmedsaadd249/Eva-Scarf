@@ -1,0 +1,67 @@
+<%
+  // Dashboard → Slider. One card per kind; each place is a menu of the products that can be shown (visible,
+  // with a photo) or "automatic". The small photo next to each menu follows the choice (admin-slider.js).
+  const select = 'h-11 w-full min-w-0 rounded-lg border bg-white px-3 text-[15px] outline-none transition-colors hover:border-ink/25 focus:border-eva-deep focus:ring-2 focus:ring-eva/10';
+  const err = function (k) { return errors[k] ? '<p class="mt-1 text-[12px] text-[#B3203A]">' + t(errors[k]) + '</p>' : ''; };
+%>
+<h1 class="display text-[34px] text-eva md:text-[42px]"><%= t('admin.slider') %></h1>
+<p class="mt-1 max-w-2xl text-[14px] text-ink-soft"><%= t('admin.slider_intro') %></p>
+
+<form action="/admin/slider" method="post" class="mt-6 grid gap-5 lg:grid-cols-2 lg:items-start" novalidate data-once data-slider-form>
+  <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+
+  <% kinds.forEach(function (k) { const options = candidates[k]; %>
+    <section class="rounded-card bg-white shadow-soft" aria-labelledby="slider-<%= k %>">
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-line px-5 py-4">
+        <h2 id="slider-<%= k %>" class="text-[16px] font-medium"><%= t('admin.slider_for', { kind: t('kind.many.' + k) }) %></h2>
+        <a href="/?kind=<%= k %>" class="press inline-flex h-9 items-center gap-1.5 rounded-full px-3 text-[13px] text-eva-deep hover:bg-eva-blush/60 active:bg-eva-blush"><%- include('../partials/icon', { name: 'external', cls: 'h-4 w-4' }) %><%= t('admin.slider_view') %></a>
+      </div>
+
+      <% if (!options.length) { %>
+        <p class="px-5 py-10 text-center text-[14px] text-ink-soft"><%= t('admin.slider_none', { kind: t('kind.many.' + k) }) %></p>
+      <% } else { %>
+        <ol class="divide-y divide-line">
+          <% for (let n = 1; n <= places; n++) {
+               const field = k + '_' + n;
+               const chosen = values[k][n - 1] || '';
+               const chosenProduct = options.find(function (p) { return String(p.id) === chosen; }); %>
+            <li class="flex items-center gap-3 px-5 py-3.5">
+              <span class="num grid h-7 w-7 shrink-0 place-items-center rounded-full bg-sand text-[13px] text-ink-soft"><%= n %></span>
+              <span class="block h-[72px] w-14 shrink-0 overflow-hidden rounded-lg bg-sand">
+                <img data-slot-preview="<%= field %>" src="<%= chosenProduct ? chosenProduct.image : '' %>" alt="" class="h-full w-full object-cover <%= chosenProduct ? '' : 'hidden' %>">
+              </span>
+              <div class="min-w-0 flex-1">
+                <label for="<%= field %>" class="sr-only"><%= t('admin.slider_slot', { n: n }) %></label>
+                <select id="<%= field %>" name="<%= field %>" class="<%= select %> <%= errors[field] ? 'border-[#B3203A]' : 'border-line' %>" data-slot="<%= field %>">
+                  <option value="" data-image=""><%= t('admin.slider_auto') %></option>
+                  <% options.forEach(function (p) { %>
+                    <option value="<%= p.id %>" data-image="<%= p.image %>" <%= String(p.id) === chosen ? 'selected' : '' %>><%= alabel(p) %> · <%= money(p.final_price) %></option>
+                  <% }) %>
+                </select>
+                <%- err(field) %>
+              </div>
+            </li>
+          <% } %>
+        </ol>
+      <% } %>
+
+      <div class="border-t border-line bg-sand/40 px-5 py-4">
+        <p class="text-[12px] text-ink-soft"><%= t('admin.slider_now') %></p>
+        <% if (slides[k].length) { %>
+          <div class="mt-2 flex gap-2">
+            <% slides[k].forEach(function (p) { %>
+              <a href="/admin/products/<%= p.id %>/edit" title="<%= alabel(p) %>" class="block h-[84px] w-16 overflow-hidden rounded-lg ring-1 ring-line hover:ring-eva-deep"><img src="<%= p.image %>" alt="<%= alabel(p) %>" class="h-full w-full object-cover"></a>
+            <% }) %>
+          </div>
+        <% } else { %>
+          <p class="mt-1 text-[13px] text-ink-faint"><%= t('admin.slider_text_hero') %></p>
+        <% } %>
+      </div>
+    </section>
+  <% }) %>
+
+  <div class="lg:col-span-2">
+    <p class="mb-3 text-[13px] text-ink-soft"><%= t('admin.slider_fill_hint') %></p>
+    <button class="press h-12 rounded-[10px] bg-ink px-8 text-white shadow-lift hover:bg-eva-deep active:bg-ink"><span class="btn-label"><%= t('admin.save') %></span></button>
+  </div>
+</form>

@@ -625,6 +625,24 @@ try {
   ok('home page opens on the newest kind (التياب); tapping الطرح shows the tarha slideshow, which builds and turns');
   await shot(page, 'home-switched-to-tarhas', false);
 
+  // Dashboard → Slider: the owner puts an older tarha first in the tarha slideshow.
+  const olderTarha = await db.get(`SELECT p.id, p.slug FROM products p WHERE p.kind = 'tarha' AND p.is_active = 1 AND p.is_archived = 0
+    AND EXISTS (SELECT 1 FROM product_images i WHERE i.product_id = p.id) ORDER BY p.created_at, p.id LIMIT 1`);
+  await admin.goto(`${BASE}/admin/slider`, { waitUntil: 'networkidle0' });
+  assert.equal(await admin.$eval('#tarha_1', (s) => s.value), '', 'automatic until the owner picks');
+  await admin.select('#tarha_1', String(olderTarha.id));
+  assert.match(await admin.$eval('[data-slot-preview="tarha_1"]', (img) => (img.classList.contains('hidden') ? '' : img.getAttribute('src'))), /\S/, 'the small photo follows the choice');
+  await submit(admin, 'form[data-slider-form]');
+  assert.equal(await admin.$eval('#tarha_1', (s) => s.value), String(olderTarha.id), 'saved');
+  await shot(admin, 'admin-slider');
+  const servedTarhaHome = await (await fetch(`${BASE}/?kind=tarha`)).text();
+  const tarhaSection = servedTarhaHome.slice(servedTarhaHome.indexOf('data-home-hero="tarha"'));
+  assert.equal(/<a href="([^"]+)" data-hc-card[^>]*class="hc-card hc-centre /.exec(tarhaSection)?.[1], `/product/${olderTarha.slug}`);
+  ok(`Dashboard → Slider: the owner put "${olderTarha.slug}" first; the tarha slideshow starts with it`);
+  await admin.goto(`${BASE}/admin/slider`, { waitUntil: 'networkidle0' });
+  await admin.select('#tarha_1', '');
+  await submit(admin, 'form[data-slider-form]');
+
   await page.goto(`${BASE}/product/${thobe.slug}`, { waitUntil: 'networkidle0' });
   assert.equal(await page.$eval('main h1', (h) => h.textContent.trim()), 'التوب');
   ok('an unnamed thobe is called "التوب" (not "الطرحة") for screen readers');

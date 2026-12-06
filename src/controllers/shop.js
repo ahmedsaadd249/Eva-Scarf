@@ -4,38 +4,22 @@ import { DEFAULT_PRODUCT_KIND, PRODUCT_KINDS, SITEMAP_PRODUCT_LIMIT } from '../c
 import {
   getProductImages, getVisibleProductBySlug, listProducts, productName, SORT_KEYS,
 } from '../services/products.js';
+import { homeSlideshows } from '../services/hero.js';
 import { listTestimonials } from '../services/ratings.js';
 import { searchText } from '../utils/form.js';
 import { xmlEscape } from '../utils/xml.js';
 
-const HERO_PHOTOS = 3;
-const HERO_CANDIDATES = 12; // newest products (both kinds) looked at to find three with a photo
 const RELATED_SHOWN = 4;
 const HERO_PREVIEWS = ['1', '2', '3'];
-
-/** The kind whose newest product (with a photo) was added last: new arrivals open first. */
-function newestKind(heroByKind) {
-  let best = DEFAULT_PRODUCT_KIND;
-  let bestTime = -Infinity;
-  for (const kind of PRODUCT_KINDS) {
-    const first = heroByKind[kind][0];
-    const time = first ? new Date(first.created_at).getTime() : -Infinity;
-    if (time > bestTime) [best, bestTime] = [kind, time];
-  }
-  return best;
-}
 
 export async function home(req, res) {
   // Real customer ratings only; the section stays hidden until there are some.
   const testimonials = await listTestimonials();
-  // One slideshow per kind: its newest products that have a photo (a text hero for a kind with none). The bar
+  // One slideshow per kind (Dashboard → Slider picks its photos; a text hero for a kind with none). The bar
   // above switches between them; ?kind= picks one (the bar's links without the script), otherwise the kind
-  // added most recently opens first.
-  const heroByKind = {};
-  for (const kind of PRODUCT_KINDS) {
-    heroByKind[kind] = (await listProducts({ kind, sort: 'newest', limit: HERO_CANDIDATES })).filter((p) => p.image).slice(0, HERO_PHOTOS);
-  }
-  const heroKind = PRODUCT_KINDS.includes(req.query.kind) ? req.query.kind : newestKind(heroByKind);
+  // with the newest product opens first.
+  const { slides: heroByKind, openKind } = await homeSlideshows();
+  const heroKind = PRODUCT_KINDS.includes(req.query.kind) ? req.query.kind : openKind;
   // Photo hero preview: ?hero=1 (slow zoom), 2 (slideshow), 3 (moving strip).
   const hero = HERO_PREVIEWS.includes(req.query.hero) ? Number(req.query.hero) : 0;
   res.page('shop/home', { title: null, testimonials, hero, heroByKind, heroKind });

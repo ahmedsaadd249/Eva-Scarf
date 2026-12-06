@@ -556,7 +556,20 @@
     "otp_nudge_cta": "Switch on",
     "kind": "Type",
     "error_kind": "Choose the type: tarha or thobe.",
-    "filter_kind": "Show by type"
+    "filter_kind": "Show by type",
+    "slider": "Slider",
+    "slider_intro": "Choose the products whose photos appear in the home page slider: three photos per kind, in order. The product’s main photo is shown, and tapping it in the store adds the product to the cart. To change the photo itself, change the product’s main photo.",
+    "slider_for": "{kind} slider",
+    "slider_slot": "Photo {n}",
+    "slider_auto": "Automatic: newest",
+    "slider_view": "View in store",
+    "slider_none": "No visible products with a photo in {kind} yet.",
+    "slider_now": "On the home page now:",
+    "slider_text_hero": "No photos yet: the welcome text shows instead of a slideshow.",
+    "slider_fill_hint": "Places left on “Automatic” are filled with the newest products of the same kind, and a chosen product is skipped if it is hidden, archived or loses its photo. The menus only list products that are visible in the store and have a photo.",
+    "slider_saved": "Slider saved.",
+    "slider_error_product": "Choose a product that is visible in the store and has a photo.",
+    "slider_error_twice": "This product is already chosen in this slider."
   },
   "geo": {
     "title": "Pin your location on the map",
