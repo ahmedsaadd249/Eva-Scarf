@@ -26,7 +26,9 @@ whenPresent('[data-toggle-password], [data-password-rules]', () => import('./fea
 whenPresent('form[data-validate]', () => import('./features/form-validation.js').then((m) => m.initFormValidation()));
 whenPresent('[data-zone-select]', () => import('./features/delivery-fields.js').then((m) => m.initDeliveryFields()));
 whenPresent('[data-location-picker]', (el) => import('./location-picker.js').then((m) => m.initLocationPicker(el)));
-whenPresent('[data-hero-collage]', (el) => import('./hero-slideshow.js').then((m) => m.initHeroCollage(el)));
+// The home page has a slideshow per kind; the one shown starts now, the bar starts the others when shown.
+whenPresent('[data-hero-collage]:not([hidden])', (el) => import('./hero-slideshow.js').then((m) => m.initHeroCollage(el)));
+whenPresent('[data-hero-switch]', (el) => import('./features/hero-switch.js').then((m) => m.initHeroSwitch(el)));
 whenPresent('[data-otp]', (el) => import('./otp.js').then((m) => m.initOtp(el)));
 whenPresent('[data-auth-characters]', (el) => import('./auth-characters.js').then((m) => m.initAuthCharacters(el)));
 // The dashboard's

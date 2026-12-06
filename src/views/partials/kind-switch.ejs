@@ -1,14 +1,20 @@
 <%#
-  The small bar that switches between tarhas and thobes (الطرح · التياب). Used on the home page (no active
-  kind: both are plain links) and on the shop page (the open list is highlighted; a search keeps its words).
-  Locals: active ('tarha' | 'thobe' | null), search (optional), cls (optional extra classes).
+  The small bar that switches between tarhas and thobes (الطرح · التياب). The chosen side is highlighted.
+  - Shop page (base '/shop', the default): its links open that list; a search keeps its words.
+  - Home page (base '/'): it switches the slideshow below in place (public/js/features/hero-switch.js);
+    without the script its links reload the home page with ?kind=.
+  Locals: active ('tarha' | 'thobe' | null), base ('/shop' | '/'), search (optional).
 %>
 <%
   const kindActive = locals.active || null;
+  const kindHome = locals.base === '/';
   const kindSearch = locals.search || '';
-  const kindUrl = function (k) { return '/shop?kind=' + k + (kindSearch ? '&q=' + encodeURIComponent(kindSearch) : ''); };
+  const kindUrl = function (k) {
+    if (kindHome) return '/?kind=' + k;
+    return '/shop?kind=' + k + (kindSearch ? '&q=' + encodeURIComponent(kindSearch) : '');
+  };
 %>
-<nav class="inline-flex shrink-0 rounded-full border border-line bg-white p-1 <%= locals.cls || '' %>" aria-label="<%= t('shop.kind_nav') %>">
+<nav class="inline-flex shrink-0 rounded-full border border-line bg-white p-1" aria-label="<%= t('shop.kind_nav') %>" <%- kindHome ? 'data-hero-switch' : '' %>>
   <% ['tarha', 'thobe'].forEach(function (k) { const on = kindActive === k; %>
     <a href="<%= kindUrl(k) %>" data-kind-link="<%= k %>" class="press inline-flex h-9 items-center rounded-full px-4 text-[15px] transition-colors <%= on ? 'bg-eva-deep text-white' : 'text-ink-soft hover:text-eva-deep active:bg-eva-blush' %>" <%- on ? 'aria-current="page"' : '' %>><%= t('kind.many.' + k) %></a>
   <% }) %>

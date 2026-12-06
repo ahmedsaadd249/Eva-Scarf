@@ -72,7 +72,8 @@ export function initHeroCollage(root) {
   const holds = new Set(); // why it is waiting right now: 'touch' (a finger on it), 'focus' (keyboard)
   function schedule() {
     clearTimeout(timer);
-    if (reduceMotion || n < 2 || !built || zooming || holds.size || document.hidden) return;
+    // Not while hidden: the page itself (another tab) or this slideshow (the home bar shows the other kind).
+    if (reduceMotion || n < 2 || !built || zooming || holds.size || document.hidden || root.hidden) return;
     timer = setTimeout(() => {
       turn();
       schedule();
@@ -89,6 +90,8 @@ export function initHeroCollage(root) {
   root.addEventListener('focusin', (e) => { if (keyboardFocus(e.target)) hold('focus', true); });
   root.addEventListener('focusout', (e) => { if (!root.contains(e.relatedTarget)) hold('focus', false); });
   document.addEventListener('visibilitychange', schedule);
+  root.addEventListener('hero:show', schedule); // the home bar switched back to this one
+  root.addEventListener('hero:hide', schedule);
 
   // ---------- Tap a photo: into the cart, with the photo growing and flying into the cart panel ----------
   const cartPanel = import('./cart-panel.js'); // ready for the first tap

@@ -1,23 +1,31 @@
-<%# Straight to tarhas or thobes from the first screen (the same bar as on the shop page). %>
+<%#
+  The bar switches the slideshow below between tarhas and thobes (one slideshow per kind, both in the page;
+  public/js/features/hero-switch.js shows the chosen one). Without the script its links reload the home page
+  with ?kind=. A kind with no photos yet gets the text hero instead of a slideshow.
+%>
 <div class="flex justify-center px-4 pt-5 md:pt-7">
-  <%- include('../partials/kind-switch', { active: null }) %>
+  <%- include('../partials/kind-switch', { active: heroKind, base: '/' }) %>
 </div>
 
 <% if (locals.hero) { %>
 <%- include('../partials/hero', { hero: locals.hero }) %>
-<% } else if (locals.heroProducts && heroProducts.length) { %>
-<%- include('../partials/hero-collage') %>
 <% } else { %>
-<section aria-labelledby="hero-title">
-  <div class="mx-auto max-w-2xl px-5 pb-4 pt-14 text-center md:pt-20">
-    <%# El Messiri (Arabic) is wider and heavier than Playfair, so Arabic headings are set a size smaller. %>
-    <h1 id="hero-title" class="display text-eva <%= lang === 'ar' ? 'text-[36px] md:text-[52px]' : 'text-[42px] md:text-[64px]' %>"><%= t('home.hero_title') %></h1>
-    <p class="mx-auto mt-3 max-w-md text-[16px] text-ink-soft md:text-[17px]"><%= t('home.hero_sub') %></p>
-    <a href="/shop" class="press mt-8 inline-flex h-[54px] items-center justify-center rounded-[10px] bg-ink px-10 text-white shadow-lift hover:bg-eva-deep active:bg-ink">
-      <span class="btn-label"><%= t('home.hero_cta') %></span>
-    </a>
-  </div>
-</section>
+  <% ['tarha', 'thobe'].forEach(function (k) { const shown = k === heroKind; %>
+    <% if (heroByKind[k].length) { %>
+      <%- include('../partials/hero-collage', { heroProducts: heroByKind[k], kind: k, shown: shown }) %>
+    <% } else { %>
+      <section data-home-hero="<%= k %>" aria-labelledby="hero-title-<%= k %>" <%= shown ? '' : 'hidden' %>>
+        <div class="mx-auto max-w-2xl px-5 pb-4 pt-14 text-center md:pt-20">
+          <%# El Messiri (Arabic) is wider and heavier than Playfair, so Arabic headings are set a size smaller. %>
+          <h1 id="hero-title-<%= k %>" class="display text-eva <%= lang === 'ar' ? 'text-[36px] md:text-[52px]' : 'text-[42px] md:text-[64px]' %>"><%= t('home.hero_title') %></h1>
+          <p class="mx-auto mt-3 max-w-md text-[16px] text-ink-soft md:text-[17px]"><%= t('home.hero_sub') %></p>
+          <a href="/shop?kind=<%= k %>" class="press mt-8 inline-flex h-[54px] items-center justify-center rounded-[10px] bg-ink px-10 text-white shadow-lift hover:bg-eva-deep active:bg-ink">
+            <span class="btn-label"><%= t('home.hero_cta') %></span>
+          </a>
+        </div>
+      </section>
+    <% } %>
+  <% }) %>
 <% } %>
 
 <div aria-hidden="true" class="h-20 md:h-28"></div>

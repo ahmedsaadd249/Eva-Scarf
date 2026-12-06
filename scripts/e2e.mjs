@@ -146,9 +146,10 @@ try {
   // ---------------------------------------------------------------- home
   section('Home: the newest tarhas build up as a photo collage');
   await page.goto(`${BASE}/`, { waitUntil: 'networkidle0' });
-  const newest = (await db.all(`SELECT slug FROM products WHERE is_active = 1 AND is_archived = 0
+  // Only tarhas exist yet, so the home page opens on the tarha slideshow (one slideshow per kind).
+  const newest = (await db.all(`SELECT slug FROM products WHERE is_active = 1 AND is_archived = 0 AND kind = 'tarha'
     AND id IN (SELECT product_id FROM product_images) ORDER BY created_at DESC, id DESC LIMIT 3`)).map((r) => r.slug);
-  const collage = await page.$$eval('.hc a.hc-centre, .hc a.hc-side', (as) => as.map((a) => a.getAttribute('href')));
+  const collage = await page.$$eval('[data-hero-collage]:not([hidden]) :is(a.hc-centre, a.hc-side)', (as) => as.map((a) => a.getAttribute('href')));
   assert.equal(collage.length, 3, 'three photos in the collage');
   assert.deepEqual([...collage].sort(), newest.map((s) => `/product/${s}`).sort(), 'the three newest tarhas');
   // The page as the server sends it (the slideshow may already have turned on screen): newest in the middle.
@@ -159,12 +160,18 @@ try {
   assert.equal(await page.$('#featured-title'), null, 'no "most wanted" section');
   ok(`the collage plays and shows the 3 newest tarhas (${newest.join(', ')}), the newest in the middle`);
   await shot(page, 'home', false);
-  const homeBar = await page.$$eval('main [data-kind-link]', (as) => as.map((a) => [a.textContent.trim(), a.getAttribute('href'), a.hasAttribute('aria-current')]));
-  assert.deepEqual(homeBar, [['الطرح', '/shop?kind=tarha', false], ['التياب', '/shop?kind=thobe', false]]);
-  await Promise.all([page.waitForNavigation({ waitUntil: 'networkidle0' }), page.click('main [data-kind-link="thobe"]')]);
-  assert.ok(page.url().endsWith('/shop?kind=thobe') && (await page.$eval('main [data-kind-link="thobe"]', (a) => a.hasAttribute('aria-current'))));
-  ok('home page: the الطرح · التياب bar opens the chosen list (التياب highlighted there)');
-  await page.goto(`${BASE}/`, { waitUntil: 'networkidle0' }); // the next section starts on the home page
+  const homeBar = () => page.$$eval('main [data-kind-link]', (as) => as.map((a) => [a.textContent.trim(), a.getAttribute('href'), a.hasAttribute('aria-current')]));
+  const shownHero = () => page.$$eval('[data-home-hero]', (hs) => hs.filter((h) => !h.hidden).map((h) => [h.dataset.homeHero, h.hasAttribute('data-hero-collage')]));
+  assert.deepEqual(await homeBar(), [['الطرح', '/?kind=tarha', true], ['التياب', '/?kind=thobe', false]]);
+  assert.deepEqual(await shownHero(), [['tarha', true]]);
+  // No thobes with a photo yet: switching shows the thobes' text hero, in place (no page load), and back.
+  await page.click('main [data-kind-link="thobe"]');
+  assert.deepEqual(await shownHero(), [['thobe', false]]);
+  assert.ok(page.url().endsWith('/?kind=thobe') && (await homeBar())[1][2], 'التياب highlighted, address updated');
+  assert.equal(await page.$eval('[data-home-hero="thobe"] a[href^="/shop"]', (a) => a.getAttribute('href')), '/shop?kind=thobe');
+  await page.click('main [data-kind-link="tarha"]');
+  assert.deepEqual(await shownHero(), [['tarha', true]]);
+  ok('home page: the الطرح · التياب bar switches the slideshow in place (tarhas ↔ thobes), shop button follows it');
 
   section('Home: the collage turns by itself; a tapped photo goes into the cart and the big cart opens');
   await page.waitForSelector('[data-hero-collage].hc-done', { timeout: 8000 });
@@ -596,6 +603,27 @@ try {
   assert.equal(thobeList.count.replace(/[\u2066-\u2069]/g, ''), '1 توب'); // numbers are wrapped in direction marks
   ok('store: الطرح is the default; the bar switches to التياب ("كل التياب", "1 توب")');
   await shot(page, 'shop-thobes', false);
+
+  // The thobe is now the newest product with a photo, so the home page opens on the thobe slideshow.
+  await page.goto(`${BASE}/`, { waitUntil: 'networkidle0' });
+  const homeState = () => page.evaluate(() => ({
+    active: document.querySelector('main [data-kind-link][aria-current]')?.dataset.kindLink,
+    shown: [...document.querySelectorAll('[data-home-hero]')].filter((h) => !h.hidden).map((h) => h.dataset.homeHero),
+    cards: [...document.querySelectorAll('[data-hero-collage]:not([hidden]) [data-hc-card]')].map((a) => a.getAttribute('href')),
+  }));
+  assert.deepEqual(await homeState(), { active: 'thobe', shown: ['thobe'], cards: [`/product/${thobe.slug}`] });
+  await page.waitForSelector('[data-hero-collage][data-home-hero="thobe"].hc-done', { timeout: 8000 });
+  await page.click('main [data-kind-link="tarha"]');
+  const tarhaHome = await homeState();
+  assert.equal(tarhaHome.active, 'tarha');
+  assert.deepEqual(tarhaHome.shown, ['tarha']);
+  assert.equal(tarhaHome.cards.length, 3, 'the tarha slideshow, three newest tarhas');
+  // Shown for the first time now, so it builds and then turns by itself like the first one.
+  await page.waitForSelector('[data-hero-collage][data-home-hero="tarha"].hc-done', { timeout: 8000 });
+  const tarhaMiddle = await page.$eval('[data-home-hero="tarha"] .hc-centre', (a) => a.getAttribute('href'));
+  await page.waitForFunction((m) => document.querySelector('[data-home-hero="tarha"] .hc-centre')?.getAttribute('href') !== m, { timeout: 6000 }, tarhaMiddle);
+  ok('home page opens on the newest kind (التياب); tapping الطرح shows the tarha slideshow, which builds and turns');
+  await shot(page, 'home-switched-to-tarhas', false);
 
   await page.goto(`${BASE}/product/${thobe.slug}`, { waitUntil: 'networkidle0' });
   assert.equal(await page.$eval('main h1', (h) => h.textContent.trim()), 'التوب');

@@ -6,13 +6,18 @@
   for visitors who turn motion off it stays a still collage.
   Each card's place comes from its slot class: hc-centre (middle), hc-side-end (the next one), hc-side-start
   (the previous one).
-  Locals: heroProducts (1–3 visible products with a photo, newest first).
+  Locals: heroProducts (1–3 visible products with a photo, newest first); kind ('tarha' / 'thobe': the home
+  page has one slideshow per kind, the bar above switches them); shown (false = hidden until switched to).
+%>
+<%
+  const heroKind = locals.kind || 'tarha';
+  const heroId = 'hero-title-' + heroKind;
 %>
 <% const slotClass = (i) => (i === 0 ? 'hc-centre' : i === 1 ? 'hc-side hc-side-end' : 'hc-side hc-side-start'); %>
-<section aria-labelledby="hero-title" data-hero-collage class="hc hc-wait mx-auto max-w-6xl px-4 pt-4 md:px-6 md:pt-8">
+<section aria-labelledby="<%= heroId %>" data-hero-collage data-home-hero="<%= heroKind %>" <%= locals.shown === false ? 'hidden' : '' %> class="hc hc-wait mx-auto max-w-6xl px-4 pt-4 md:px-6 md:pt-8">
   <div class="hc-panel relative overflow-hidden rounded-[28px] bg-sand px-4 pb-6 pt-8 md:px-10 md:pb-10 md:pt-10">
     <div class="hc-title relative z-10 mx-auto max-w-xl text-center">
-      <h1 id="hero-title" class="display text-eva <%= lang === 'ar' ? 'text-[32px] md:text-[46px]' : 'text-[36px] md:text-[54px]' %>"><%= t('home.hero_title') %></h1>
+      <h1 id="<%= heroId %>" class="display text-eva <%= lang === 'ar' ? 'text-[32px] md:text-[46px]' : 'text-[36px] md:text-[54px]' %>"><%= t('home.hero_title') %></h1>
       <p class="mx-auto mt-2 max-w-md text-[15px] text-ink-soft md:text-[16px]"><%= t('home.hero_sub') %></p>
     </div>
 
@@ -25,7 +30,7 @@
     </div>
 
     <div class="hc-cta mt-8 flex justify-center md:mt-10">
-      <a href="/shop" class="press inline-flex h-[54px] items-center justify-center rounded-[10px] bg-ink px-10 text-white shadow-lift hover:bg-eva-deep active:bg-ink">
+      <a href="/shop?kind=<%= heroKind %>" class="press inline-flex h-[54px] items-center justify-center rounded-[10px] bg-ink px-10 text-white shadow-lift hover:bg-eva-deep active:bg-ink">
         <span class="btn-label"><%= t('home.hero_cta') %></span>
       </a>
     </div>

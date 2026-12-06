@@ -13,14 +13,32 @@ const HERO_CANDIDATES = 12; // newest products (both kinds) looked at to find th
 const RELATED_SHOWN = 4;
 const HERO_PREVIEWS = ['1', '2', '3'];
 
+/** The kind whose newest product (with a photo) was added last: new arrivals open first. */
+function newestKind(heroByKind) {
+  let best = DEFAULT_PRODUCT_KIND;
+  let bestTime = -Infinity;
+  for (const kind of PRODUCT_KINDS) {
+    const first = heroByKind[kind][0];
+    const time = first ? new Date(first.created_at).getTime() : -Infinity;
+    if (time > bestTime) [best, bestTime] = [kind, time];
+  }
+  return best;
+}
+
 export async function home(req, res) {
   // Real customer ratings only; the section stays hidden until there are some.
   const testimonials = await listTestimonials();
-  // The hero slideshow shows the newest products of both kinds that have a photo (the text hero if none has one).
-  const heroProducts = (await listProducts({ sort: 'newest', limit: HERO_CANDIDATES })).filter((p) => p.image).slice(0, HERO_PHOTOS);
+  // One slideshow per kind: its newest products that have a photo (a text hero for a kind with none). The bar
+  // above switches between them; ?kind= picks one (the bar's links without the script), otherwise the kind
+  // added most recently opens first.
+  const heroByKind = {};
+  for (const kind of PRODUCT_KINDS) {
+    heroByKind[kind] = (await listProducts({ kind, sort: 'newest', limit: HERO_CANDIDATES })).filter((p) => p.image).slice(0, HERO_PHOTOS);
+  }
+  const heroKind = PRODUCT_KINDS.includes(req.query.kind) ? req.query.kind : newestKind(heroByKind);
   // Photo hero preview: ?hero=1 (slow zoom), 2 (slideshow), 3 (moving strip).
   const hero = HERO_PREVIEWS.includes(req.query.hero) ? Number(req.query.hero) : 0;
-  res.page('shop/home', { title: null, testimonials, hero, heroProducts });
+  res.page('shop/home', { title: null, testimonials, hero, heroByKind, heroKind });
 }
 
 /**
